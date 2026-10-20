@@ -134,35 +134,6 @@ display: flex;
     transform: scale(1);
   }
 
-  /* ─── Scanline sweep on experience cards (one-shot on reveal) ─── */
-  .exp-item {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .exp-item::after {
-    content: '';
-    position: absolute;
-    top: -3px;
-    left: 0;
-    width: 100%;
-    height: 3px;
-    background: linear-gradient(to right, transparent, var(--accent), transparent);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .exp-item.scan-once::after {
-    animation: scanSweep 1s ease forwards;
-  }
-
-  @keyframes scanSweep {
-    0% { top: -3px; opacity: 0; }
-    10% { opacity: 0.4; }
-    80% { opacity: 0.2; }
-    100% { top: calc(100% + 3px); opacity: 0; }
-  }
-
   /* ─── Ink wash texture on project cards ─── */
   .project {
     background:
@@ -196,34 +167,6 @@ display: flex;
     transform-origin: left;
     /* Slight imperfection — skew to look hand-drawn */
     transform: skewX(-4deg);
-  }
-
-  /* ─── Rain effect container ─── */
-  .rain-container {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: opacity 1.5s ease;
-  }
-
-  .rain-container.visible {
-    opacity: 1;
-  }
-
-  .rain-drop {
-    position: absolute;
-    width: 1px;
-    background: linear-gradient(to bottom, transparent, rgba(26, 26, 62, 0.08), transparent);
-    animation: rainFall linear infinite;
-  }
-
-  @keyframes rainFall {
-    0% { transform: translateY(-100px); }
-    100% { transform: translateY(calc(100vh + 100px)); }
   }
 
   /* ─── Footer skyline + indigo treatment ─── */
@@ -519,28 +462,6 @@ display: flex;
     color: var(--accent);
   }
 
-  .scroll-indicator {
-    position: absolute;
-    bottom: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    opacity: 0;
-    animation: fadeUp 0.8s ease 1.2s forwards;
-  }
-
-  .scroll-indicator .line {
-    width: 1px;
-    height: 48px;
-    background: linear-gradient(to bottom, var(--accent), transparent);
-    margin: 0 auto;
-    animation: scrollPulse 2s ease infinite;
-  }
-
-  @keyframes scrollPulse {
-    0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
-    50% { opacity: 1; transform: scaleY(1); }
-  }
-
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(24px); }
     to { opacity: 1; transform: translateY(0); }
@@ -712,30 +633,30 @@ display: flex;
     z-index: 2;
   }
 
-  .project:hover .project-video.has-src {
+  .project.is-video-active .project-video.has-src {
     opacity: 1;
   }
 
-  .project:hover .project-video.has-src + .project-video-overlay {
+  .project.is-video-active .project-video.has-src + .project-video-overlay {
     opacity: 1;
   }
 
   /* When video is playing, text goes white and sits above */
-  .project:hover .project-video.has-src ~ .project-name,
-  .project:hover .project-video.has-src ~ .project-stack,
-  .project:hover .project-video.has-src ~ .project-desc {
+  .project.is-video-active .project-video.has-src ~ .project-name,
+  .project.is-video-active .project-video.has-src ~ .project-stack,
+  .project.is-video-active .project-video.has-src ~ .project-desc {
     position: relative;
     z-index: 3;
     color: #ffffff;
     transition: color 0.4s ease;
   }
 
-  .project:hover .project-video.has-src ~ .project-stack {
+  .project.is-video-active .project-video.has-src ~ .project-stack {
     color: rgba(255,255,255,0.7);
   }
 
   /* Keep flagship tag pills above the video/overlay on hover */
-  .project:hover .project-video.has-src ~ .project-tags {
+  .project.is-video-active .project-video.has-src ~ .project-tags {
     position: relative;
     z-index: 3;
   }
@@ -764,7 +685,57 @@ display: flex;
     padding-bottom: 2px;
   }
 
-  .project:hover .project-video.has-src ~ .project-links a { color: #ffffff; }
+  .project.is-video-active .project-video.has-src ~ .project-links a { color: #ffffff; }
+
+  .project-video-nav {
+    position: absolute;
+    inset: 50% 12px auto;
+    transform: translateY(-50%);
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease;
+  }
+  .project-video-nav[hidden] { display: none; }
+  .project.is-video-active .project-video-nav { opacity: 1; visibility: visible; }
+  .project-video-nav button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255,255,255,0.8);
+    border-radius: 50%;
+    background: rgba(10,10,10,0.7);
+    color: #fff;
+    font: 26px/1 'DM Sans', sans-serif;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .project-video-nav button:focus-visible,
+  .project[data-video]:focus-visible,
+  .project[data-videos]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .project-video-hint { display: none; }
+  @media (hover: none) {
+    .project[data-video], .project[data-videos] { cursor: pointer; }
+    .project-flagship.is-video-active .project-video-overlay {
+      background: rgba(0,0,0,0.72);
+    }
+    .project-video-hint {
+      display: block;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 3;
+      padding: 4px 8px;
+      background: rgba(10,10,10,0.76);
+      color: #fff;
+      font: 10px 'JetBrains Mono', monospace;
+      letter-spacing: 0.4px;
+      pointer-events: none;
+    }
+    .project.is-video-active .project-video-hint { display: none; }
+  }
 
   /* Placeholder state when no video src */
   .project-video-placeholder {
@@ -858,6 +829,48 @@ display: flex;
   .project-flagship .project-desc {
     max-width: 760px;
     font-size: 16px;
+  }
+
+  /* Portrait video gets its own strip on wide screens so the frame remains legible. */
+  .project-lore::after { display: none; }
+  @media (min-width: 769px) {
+    .project-lore {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 340px;
+      padding-right: 38%;
+    }
+    .project-lore .project-video.has-src {
+      left: auto;
+      right: 0;
+      width: 32%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .project-lore .project-video-overlay { display: none; }
+    .project-lore.is-video-active .project-video.has-src ~ .project-name,
+    .project-lore.is-video-active .project-video.has-src ~ .project-desc { color: var(--ink); }
+    .project-lore.is-video-active .project-video.has-src ~ .project-stack,
+    .project-lore.is-video-active .project-video.has-src ~ .project-links a { color: var(--accent); }
+  }
+  @media (max-width: 768px) {
+    .project-lore { padding: 32px 24px 40px; }
+    .project-lore.is-video-active { padding-bottom: 460px; }
+    .project-lore .project-video.has-src {
+      top: auto;
+      bottom: 24px;
+      left: 24px;
+      width: calc(100% - 48px);
+      height: 412px;
+      object-fit: contain;
+      background: #000;
+    }
+    .project-lore .project-video-overlay { display: none; }
+    .project-lore.is-video-active .project-video.has-src ~ .project-name,
+    .project-lore.is-video-active .project-video.has-src ~ .project-desc { color: var(--ink); }
+    .project-lore.is-video-active .project-video.has-src ~ .project-stack,
+    .project-lore.is-video-active .project-video.has-src ~ .project-links a { color: var(--accent); }
   }
 
   .project-tags {
@@ -971,6 +984,98 @@ display: flex;
     font-size: 12px;
     color: var(--subtle);
   }
+  /* ─── Magi Vision mark: one quiet, click-triggered ink bloom ─── */
+  .magi-motif {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 24px;
+  }
+
+  .magi-motif-button {
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 104px;
+    padding: 8px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .magi-motif-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .magi-mark {
+    grid-area: 1 / 1;
+    width: 84px;
+    height: 84px;
+    fill: currentColor;
+    opacity: 0.09;
+    transform-origin: center;
+    transition: opacity 0.25s ease;
+  }
+
+  .magi-motif-button:hover .magi-mark,
+  .magi-motif-button:focus-visible .magi-mark,
+  .magi-motif-button.is-reduced-active .magi-mark {
+    opacity: 0.18;
+  }
+
+  .magi-spark {
+    grid-area: 1 / 1;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .magi-brush-stroke {
+    width: 86px;
+    height: 9px;
+    margin-top: -3px;
+    fill: var(--ink);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  .magi-motif-button.is-animating .magi-mark {
+    animation: magiBloom 2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .magi-motif-button.is-animating .magi-spark {
+    animation: magiSpark 2s ease-out both;
+  }
+
+  @keyframes magiBloom {
+    0% { opacity: 0.09; transform: scale(1) rotate(0deg); }
+    9% { opacity: 0.55; transform: scale(0.025) rotate(-20deg); }
+    19% { opacity: 0.65; transform: scale(0.025) rotate(-20deg); }
+    40% { opacity: 0.48; transform: scale(1.23) rotate(50deg); }
+    54% { opacity: 0.4; transform: scale(1.04) rotate(110deg); }
+    78% { opacity: 0.35; transform: scale(1) rotate(340deg); }
+    91% { opacity: 0.18; transform: scale(0.96) rotate(360deg); }
+    100% { opacity: 0.09; transform: scale(1) rotate(360deg); }
+  }
+
+  @keyframes magiSpark {
+    0%, 8%, 34%, 100% { opacity: 0; transform: scale(0.5); }
+    14% { opacity: 0.75; transform: scale(1); }
+    23% { opacity: 0.65; transform: scale(2.2); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .magi-mark { transition: none; }
+    .magi-motif-button.is-animating .magi-mark,
+    .magi-motif-button.is-animating .magi-spark { animation: none; }
+  }
+
   /* ─── Bike spin animation ─── */
   @keyframes bikeWheelSpin {
     from { transform: rotate(0deg); }
@@ -1065,7 +1170,7 @@ display: flex;
     body::before { display: none !important; }
     .resume-panel { position: static; opacity: 1 !important; pointer-events: auto !important; background: transparent !important; }
     .resume-surface { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
-    .resume-actions, .hero-links, .scroll-indicator { display: none !important; }
+    .resume-actions, .hero-links { display: none !important; }
     .container, .section, .site-footer { display: none !important; }
   }
 
@@ -1073,61 +1178,26 @@ display: flex;
   .exp-highlight:focus { outline: 2px solid rgba(204, 0, 0, 0.35); outline-offset: 3px; }
 
 
-  /* ─── Subtle delight layer (safe: resume mode stays scan-first) ─── */
-  .scroll-progress {
-    position: fixed;
-    top: 0; left: 0;
-    height: 2px;
-    width: 0%;
-    background: linear-gradient(to right, var(--accent), var(--accent-light));
-    z-index: 9998;
-    opacity: 0.9;
-    transition: width 0.08s linear;
-    pointer-events: none;
-  }
-
-  /* Gentle blueprint drift behind hero */
+  /* Static blueprint texture behind the hero */
   .hero { position: relative; }
   .hero::before {
     content: '';
     position: absolute;
-    inset: -30% -20%;
+    inset: 0;
     background:
       radial-gradient(circle at 20% 30%, rgba(204, 0, 0, 0.06), transparent 55%),
       radial-gradient(circle at 70% 60%, rgba(26, 26, 62, 0.06), transparent 60%),
       repeating-linear-gradient(0deg, rgba(15, 15, 15, 0.035) 0, rgba(15, 15, 15, 0.035) 1px, transparent 1px, transparent 28px),
       repeating-linear-gradient(90deg, rgba(15, 15, 15, 0.028) 0, rgba(15, 15, 15, 0.028) 1px, transparent 1px, transparent 28px);
-    opacity: 0.55;
-    transform: translate3d(0, 0, 0);
-    animation: heroDrift 14s ease-in-out infinite;
+    opacity: 0.35;
     pointer-events: none;
     z-index: -1;
-  }
-
-  @keyframes heroDrift {
-    0%   { transform: translate3d(-1.5%, -1%, 0) scale(1.02); }
-    50%  { transform: translate3d(1.2%, 1.6%, 0) scale(1.04); }
-    100% { transform: translate3d(-1.5%, -1%, 0) scale(1.02); }
-  }
-
-  /* Animate section label rule drawing in */
-  .section-label::after { transform: scaleX(0); transform-origin: left; transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
-  .section-label.reveal.visible::after { transform: scaleX(1); }
-
-  /* Print: hide progress bar */
-  @media print {
-    .scroll-progress { display: none !important; }
   }
 
 </style>
 </head>
 <body>
 
-<!-- Rain effect (Pluto/Cyberpunk atmospheric layer) -->
-<div class="rain-container" id="rainContainer"></div>
-
-
-<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 <!-- ─── HERO ─── -->
 <div class="container">
   <section class="hero">
@@ -1163,7 +1233,7 @@ display: flex;
       <span class="kano-tip" id="kanoTip">Reduce cycle time, increase reliability.</span>
     </h1>
     <p class="hero-tagline">
-      I build the systems that let small teams punch above their weight.
+      I build the tools and operating systems that turn ambitious ideas into reliable work.
     </p>
     <div class="hero-links">
       <a href="https://github.com/ShakerZed">GitHub</a>
@@ -1171,9 +1241,6 @@ display: flex;
       <a href="#resume" id="resumeToggle">Resume Mode</a>
       <a href="#experience">Experience</a>
       <a href="#projects">Projects</a>
-    </div>
-    <div class="scroll-indicator">
-      <div class="line"></div>
     </div>
   </section>
 </div>
@@ -1185,7 +1252,7 @@ display: flex;
   <div class="resume-container">
     <div class="resume-top">
       <div class="resume-name">SHAKER ZAMAN</div>
-      <div class="resume-sub">AI-Augmented Operations Leader  |  Generalist Operator  |  Systems Thinker</div>
+      <div class="resume-sub">Startup Operations  |  Product Systems  |  Computer Vision</div>
       <div class="resume-contact">New York City Metro  |  linkedin.com/in/shaker-zaman-a8656416b  |  github.com/ShakerZed</div>
       <div class="resume-actions">
         <a class="resume-action" href="Shaker_Zaman_Resume_Updated.docx" download="Shaker_Zaman_Resume.docx">Download DOCX</a>
@@ -1195,7 +1262,7 @@ display: flex;
 
     <section class="resume-section">
       <div class="resume-h">Professional Summary</div>
-      <p>Full-stack operator who leverages AI agents and LLM-powered workflows as force multipliers to deliver across domains that traditionally require dedicated specialists. At Morph Labs, simultaneously owned compliance, product marketing, recruiting, and GTM strategy, routinely using AI-augmented processes to compress weeks of specialist work into days. Spent time in fast-paced, ambiguous environments where priorities shift rapidly and on-the-spot pivoting is the norm. Combines 7+ years of retail operations leadership with hands-on software engineering and a systems-thinking approach to turn chaos into shipped outcomes.</p>
+      <p>Founder and technical operator building Magi Vision at SZLabs: reviewer software for grappling annotators, detector signals, and workflows that connect footage to reviewed evidence. Previously owned 10+ operational areas at Morph Labs, including SOC 2 Type I, billing, recruiting, and product launches. At REI, improved service operations across high-volume stores. I work across engineering and operations, staying close to the people and evidence a system depends on.</p>
     </section>
 
     <section class="resume-section">
@@ -1204,11 +1271,11 @@ display: flex;
       <div class="resume-role">
         <div class="resume-role-head">
           <div class="resume-role-title">CEO, Founder</div>
-          <div class="resume-role-meta">Magi Vision Apr 2026 - Present</div>
+          <div class="resume-role-meta">SZLabs · Magi Vision product · Apr 2026 - Present</div>
         </div>
         <ul class="resume-bullets"><li>Building a video analysis platform for grappling, connecting mat-side capture, pose estimation, and coach-facing review.</li>
-<li>Built the recording and analysis pipeline, operator tools, and annotation workflows that turn training footage into traceable evaluation data.</li>
-<li>Separated recording from inference to protect footage under load, and built versioned annotation packs and evaluation workflows to test model changes against reviewed evidence.</li>
+<li>Built reviewer software for grappling annotators and SQL-backed records connecting candidate events and review decisions to source footage.</li>
+<li>Developed signals for a computer-vision detector and used error analysis to evaluate its output; progressing from single-camera capture toward multi-camera recording and 3D reconstruction.</li>
 <li>Lead engineering and operations alongside a design and sports-domain team, using gym capture sessions to guide product development and test what the system can reliably explain.</li></ul>
       </div>
 
@@ -1229,8 +1296,8 @@ display: flex;
 
       <div class="resume-role">
         <div class="resume-role-head">
-          <div class="resume-role-title">Shop Supervisor</div>
-          <div class="resume-role-meta">REI, Multiple Locations May 2017 - February 2025</div>
+          <div class="resume-role-title">Service Advisor / Technician → Shop Supervisor</div>
+          <div class="resume-role-meta">REI, Multiple Locations · May 2017 - Mar 2025</div>
         </div>
         <ul class="resume-bullets"><li>Progressive leadership journey across high-volume stores.</li></ul>
       </div>
@@ -1238,7 +1305,7 @@ display: flex;
       <div class="resume-role">
         <div class="resume-role-head">
           <div class="resume-role-title">Shop Supervisor</div>
-          <div class="resume-role-meta">REI Huntington StationJan 2025 - Present</div>
+          <div class="resume-role-meta">REI Huntington Station · Jan 2025 - Mar 2025</div>
         </div>
         <ul class="resume-bullets"><li>Lead multi-functional service operations team, ensuring consistent achievement of revenue and operational KPIs. Drive cultural transformation focused on accountability, customer experience, and team development.</li></ul>
       </div>
@@ -1246,7 +1313,7 @@ display: flex;
       <div class="resume-role">
         <div class="resume-role-head">
           <div class="resume-role-title">Service Advisor / Certified Technician</div>
-          <div class="resume-role-meta">REI Huntington StationSep 2023 - Jan 2025</div>
+          <div class="resume-role-meta">REI Huntington Station · Sep 2023 - Jan 2025</div>
         </div>
         <ul class="resume-bullets"><li>Scaled operations by 40% through strategic process optimization while maintaining quality standards. Mentored team members and created succession planning pathways. Adapted strategies from REI Soho to meet local market needs.</li></ul>
       </div>
@@ -1254,7 +1321,7 @@ display: flex;
       <div class="resume-role">
         <div class="resume-role-head">
           <div class="resume-role-title">Service Advisor / Certified Technician</div>
-          <div class="resume-role-meta">REI Soho (Flagship)May 2017 - Nov 2023</div>
+          <div class="resume-role-meta">REI Soho (Flagship) · May 2017 - Nov 2023</div>
         </div>
         <ul class="resume-bullets"><li>Led expansion from single subcellar to multi-level operation, significantly increasing capacity. Piloted company-wide communication repository adopted across multiple stores. Enhanced service precision resulting in 10% increase in average transaction value. Navigated COVID-19 disruptions while maintaining service excellence and team morale.</li></ul>
       </div>
@@ -1290,13 +1357,25 @@ display: flex;
       <div class="exp-date reveal-date">2026 – Present</div>
       <div>
         <div class="exp-title reveal-title">CEO, Founder</div>
-        <div class="exp-org"><a href="https://magivision.io" target="_blank" rel="noopener">Magi Vision</a> · Computer Vision for Combat Sports</div>
+        <div class="exp-org">SZLabs · <a href="https://magivision.io" target="_blank" rel="noopener">Magi Vision</a> product</div>
         <div class="exp-desc reveal-body">
-          Building a video analysis platform for grappling, connecting mat-side capture, pose estimation, and coach-facing review. Built the recording and analysis pipeline, operator tools, and annotation workflows that turn training footage into traceable evaluation data. Lead engineering and operations alongside a design and sports-domain team, using gym capture sessions to guide product development and test what the system can reliably explain.
+          Grappling footage is difficult to turn into dependable training data. I built reviewer software for grappling annotators and SQL-backed records linking candidate events and review decisions to source footage. I develop detector signals and use error analysis to see where the model fails. The current work is moving from a single-camera setup toward multi-camera recording and 3D reconstruction.
         </div>
         <span class="exp-highlight">Computer vision</span>
         <span class="exp-highlight">Annotation &amp; evaluation</span>
         <span class="exp-highlight">Gym field testing</span>
+        <div class="magi-motif">
+          <button class="magi-motif-button" id="magiMotifButton" type="button" aria-label="Animate the Magi Vision pentacle">
+            <svg class="magi-mark" viewBox="0 0 281 281" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <!-- Exact Magi Vision mark, separated from the product wordmark. -->
+              <path d="M239.72,41.14C213.2,14.62,177.94.01,140.43.01S67.65,14.62,41.13,41.14,0,102.93,0,140.44s14.61,72.77,41.13,99.3,61.79,41.13,99.3,41.13,72.77-14.61,99.3-41.13c26.52-26.52,41.13-61.79,41.13-99.3s-14.61-72.77-41.13-99.3ZM134.07,139.96h-22.5v-29.99h29.99v21.35c0,2.88,2.34,5.22,5.22,5.22h22.5v29.99h-29.99v-21.35c0-2.88-2.34-5.22-5.22-5.22ZM63.84,177.18c3.68,1.55,7.62,2.34,11.61,2.34h25.42s.3,26.46.3,26.46c.04,3.87.84,7.7,2.34,11.27l12.42,29.55c-40.86-9.33-73.02-41.49-82.35-82.35l30.26,12.72ZM33.58,115.46c9.33-40.86,41.49-73.02,82.35-82.35l-12.72,30.25c-1.55,3.68-2.34,7.63-2.34,11.62v25.41h-25.41c-3.99,0-7.94.8-11.62,2.34l-30.25,12.72ZM177.65,63.37l-12.72-30.25c40.85,9.33,73.01,41.49,82.34,82.34l-30.25-12.72c-3.68-1.55-7.63-2.34-11.61-2.34h-25.41v-25.41c0-3.99-.8-7.94-2.34-11.62ZM177.65,216.55c1.55-3.68,2.34-7.63,2.34-11.62v-25.41s25.41,0,25.41,0c3.99,0,7.94-.8,11.61-2.34l30.25-12.72c-9.33,40.85-41.49,73.01-82.34,82.34l12.72-30.25Z"/>
+            </svg>
+            <span class="magi-spark" aria-hidden="true"></span>
+          </button>
+          <svg class="magi-brush-stroke" viewBox="0 0 86 9" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 5 C20 2, 48 4, 83 5 C66 5.5, 31 7, 2 5Z"/>
+          </svg>
+        </div>
       </div>
     </div>
 
@@ -1306,7 +1385,7 @@ display: flex;
         <div class="exp-title reveal-title">Head of Operations</div>
         <div class="exp-org">Morph Labs · AI Infrastructure Startup (Khosla-backed, $5.75M seed)</div>
         <div class="exp-desc reveal-body">
-          Core operator owning 10+ functional areas at a Khosla-backed AI infrastructure startup. Led SOC 2 Type I completion end-to-end using Vanta. Developed reusable Codex skills that plugged into a proprietary multi-agent orchestrator, compressing full weeks of manual operational work into single skill calls across competitive analysis reports, high-signal event sourcing, and recruiting. Contributed product marketing copy across Infinibranch launches and developed influencer pricing and outbound playbooks.
+          A seed-stage infrastructure team needed one owner for work spanning compliance, billing, recruiting, and launches. I ran 10+ operational areas, drove SOC 2 Type I through Vanta, managed Stripe billing, and built recruiting and outbound workflows. I also developed reusable Codex skills for research and recruiting and wrote launch copy for Infinibranch products.
         </div>
         <span class="exp-highlight" data-tip="During 2025–2026, led SOC 2 Type I using Vanta, from scoping to evidence collection and auditor coordination." tabindex="0">SOC 2 Type I</span>
         <span class="exp-highlight" data-tip="Built reusable Codex skills for a multi-agent orchestrator, turning week-long manual workflows into single automated skill calls across competitive analysis, event sourcing, and recruiting." tabindex="0">Codex skill development</span>
@@ -1381,10 +1460,10 @@ display: flex;
     <div class="exp-item reveal">
       <div class="exp-date reveal-date">2017 – 2025</div>
       <div>
-        <div class="exp-title reveal-title">Shop Supervisor</div>
+        <div class="exp-title reveal-title">Service Advisor / Technician → Shop Supervisor</div>
         <div class="exp-org">REI · Multiple NYC-area Locations</div>
         <div class="exp-desc reveal-body">
-          Progressive leadership roles across high-volume NYC retail locations including the Soho flagship and Huntington Station. Managed service operations, team development, and shop performance while maintaining high standards of technical service. Built operational systems and communication infrastructure used across the Soho and Huntington teams while increasing average transaction value by 10%.
+          Across the Soho flagship and Huntington Station, I led customer-facing service and technician teams. Process changes helped scale service operations by 40%; a communication repository was adopted across stores, and improvements to service intake contributed to a 10% increase in average transaction value. My REI tenure ended in March 2025.
         </div>
         <div style="margin: 20px 0 16px; text-align: center;">
           <svg id="bikeSvg" viewBox="0 0 400 200" width="280" style="opacity: 0.09; cursor: pointer; transition: opacity 0.3s;" xmlns="http://www.w3.org/2000/svg">
@@ -1462,16 +1541,34 @@ display: flex;
 
     <!-- Full-width flagship -->
     <div style="margin-bottom: 32px;">
-      <div class="project project-featured project-flagship reveal" data-video="MagiVisionDemo.mp4">
+      <!-- Add cleared clips to this JSON list when ready; navigation appears automatically after the second clip. -->
+      <div class="project project-featured project-flagship reveal" data-videos='["MagiVisionDemo.mp4"]' tabindex="0" aria-label="Magi Vision video preview; tap or press Enter to toggle on touch devices">
         <video class="project-video" muted loop playsinline></video>
         <div class="project-video-overlay"></div>
-        <span class="project-video-placeholder show">demo on hover</span>
+        <div class="project-video-nav" aria-label="Video clips" hidden>
+          <button type="button" class="project-video-prev" aria-label="Previous video">&#8249;</button>
+          <button type="button" class="project-video-next" aria-label="Next video">&#8250;</button>
+        </div>
+        <span class="project-video-hint">Tap for video</span>
+        <span class="project-video-placeholder show">hover or tap to preview</span>
         <div class="project-name"><a href="https://magivision.io" target="_blank" rel="noopener">Magi Vision — Mat-Side Video Analysis</a></div>
         <div class="project-stack">Python · OpenCV · YOLO · Annotation &amp; Evaluation</div>
-        <div class="project-desc">Built a pipeline connecting live gym capture, pose estimation, candidate clip generation, human review, and coach-facing playback. Separated recording from inference to protect footage under load, and built versioned annotation packs and evaluation workflows to test model changes against reviewed evidence.</div>
+        <div class="project-desc">Built reviewer software for grappling annotators and records that trace detector candidates and review decisions back to footage. Developing detector signals and testing errors on gym recordings. Moving from a single camera toward multi-camera capture and 3D reconstruction; those newer views are still in progress.</div>
         <div class="project-links">
           <a href="https://magivision.io/#demo" target="_blank" rel="noopener">Watch demo ↗</a>
         </div>
+      </div>
+    </div>
+
+    <div class="project project-featured project-lore reveal" data-video="LoreMachineIRLAssembly.mp4" style="margin-bottom: 32px;">
+      <video class="project-video" muted loop playsinline preload="metadata"></video>
+      <div class="project-video-overlay"></div>
+      <span class="project-video-hint">Tap for video</span>
+      <div class="project-name"><a href="https://www.youtube.com/@loremachineirl" target="_blank" rel="noopener">LOREMACHINEIRL — Local Content Engine</a></div>
+      <div class="project-stack">Python · SQLite · Claude CLI · Kokoro · SDXL · ffmpeg</div>
+      <div class="project-desc">Built the review-gated pipeline behind LOREMACHINEIRL, a deadpan history-shorts channel. A topic moves through script drafting and human script and image reviews, then local narration, illustrations, motion, captions, and covers become an upload-ready video. A persistent worker, review queue, and analytics connect production runs to published performance.</div>
+      <div class="project-links">
+        <a href="https://www.youtube.com/@loremachineirl" target="_blank" rel="noopener">YouTube channel ↗</a>
       </div>
     </div>
 
@@ -1596,10 +1693,6 @@ display: flex;
           staggered.forEach((el, j) => {
             setTimeout(() => el.classList.add('visible'), j * 180);
           });
-          // One-shot scanline on experience cards
-          if (entry.target.classList.contains('exp-item')) {
-            setTimeout(() => entry.target.classList.add('scan-once'), 400);
-          }
         }, index * 120);
         observer.unobserve(entry.target);
       }
@@ -1607,37 +1700,6 @@ display: flex;
   }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
 
   reveals.forEach(el => observer.observe(el));
-
-  // ─── Rain effect (Pluto/Cyberpunk atmospheric layer) ───
-  (function() {
-    const container = document.getElementById('rainContainer');
-    const dropCount = 10;
-
-    for (let i = 0; i < dropCount; i++) {
-      const drop = document.createElement('div');
-      drop.className = 'rain-drop';
-      drop.style.left = (Math.random() * 100) + '%';
-      drop.style.height = (40 + Math.random() * 80) + 'px';
-      drop.style.animationDuration = (4 + Math.random() * 6) + 's';
-      drop.style.animationDelay = (Math.random() * 8) + 's';
-      container.appendChild(drop);
-    }
-
-    // Show rain when scrolling past hero
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        if (window.scrollY > window.innerHeight * 0.5) {
-          container.classList.add('visible');
-        } else {
-          container.classList.remove('visible');
-        }
-        ticking = false;
-      });
-    });
-  })();
 
   // ─── Name scramble effect ───
   (function() {
@@ -1782,31 +1844,102 @@ kanjiChars.forEach(ch => ch.classList.remove('visible'));
       }
     });
   })();
-  // ─── Project video hover play ───
+  // ─── Project video previews: hover/focus on desktop, tap to toggle on touch ───
   (function() {
-    document.querySelectorAll('.project[data-video]').forEach(card => {
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    document.querySelectorAll('.project[data-video], .project[data-videos]').forEach(card => {
       const video = card.querySelector('.project-video');
       const placeholder = card.querySelector('.project-video-placeholder');
-      const src = card.getAttribute('data-video');
-
-      // If a video src is set, load it and enable hover playback
-      if (src) {
-        video.src = src;
-        video.classList.add('has-src');
-        if (placeholder) {
-          placeholder.classList.remove('show');
-        }
-
-        card.addEventListener('mouseenter', () => {
-          video.currentTime = 0;
-          video.play().catch(() => {});
-        });
-
-        card.addEventListener('mouseleave', () => {
-          video.pause();
-        });
+      const nav = card.querySelector('.project-video-nav');
+      let clips;
+      try {
+        clips = card.dataset.videos ? JSON.parse(card.dataset.videos) : [card.dataset.video];
+      } catch (error) {
+        clips = [];
       }
-      // If no src, the "demo on hover" placeholder shows on hover
+      clips = clips.filter(src => typeof src === 'string' && src.trim());
+      if (!video || !clips.length) return;
+
+      let index = 0;
+      video.src = clips[index];
+      video.classList.add('has-src');
+      if (placeholder) placeholder.classList.remove('show');
+      if (nav && clips.length > 1) nav.hidden = false;
+
+      function setActive(active) {
+        card.classList.toggle('is-video-active', active);
+        if (active) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      }
+
+      function changeClip(direction) {
+        if (clips.length < 2) return;
+        index = (index + direction + clips.length) % clips.length;
+        video.pause();
+        video.src = clips[index];
+        video.load();
+        if (card.classList.contains('is-video-active')) video.play().catch(() => {});
+      }
+
+      nav?.querySelector('.project-video-prev')?.addEventListener('click', event => {
+        event.stopPropagation();
+        changeClip(-1);
+      });
+      nav?.querySelector('.project-video-next')?.addEventListener('click', event => {
+        event.stopPropagation();
+        changeClip(1);
+      });
+
+      card.addEventListener('mouseenter', () => {
+        if (canHover.matches) setActive(true);
+      });
+      card.addEventListener('mouseleave', () => {
+        if (canHover.matches && !card.contains(document.activeElement)) setActive(false);
+      });
+      card.addEventListener('focusin', () => {
+        if (canHover.matches) setActive(true);
+      });
+      card.addEventListener('focusout', event => {
+        if (canHover.matches && !card.contains(event.relatedTarget) && !card.matches(':hover')) setActive(false);
+      });
+      card.addEventListener('click', event => {
+        if (!canHover.matches && !event.target.closest('a, button')) {
+          setActive(!card.classList.contains('is-video-active'));
+        }
+      });
+      card.addEventListener('keydown', event => {
+        if (!canHover.matches && event.target === card && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          setActive(!card.classList.contains('is-video-active'));
+        }
+      });
+    });
+  })();
+
+  // ─── Magi Vision mark: loader-inspired bloom, then return to its quiet idle state ───
+  (function() {
+    const button = document.getElementById('magiMotifButton');
+    const mark = button.querySelector('.magi-mark');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedPulseTimer;
+
+    button.addEventListener('click', () => {
+      clearTimeout(reducedPulseTimer);
+      button.classList.remove('is-animating', 'is-reduced-active');
+      if (reducedMotion.matches) {
+        button.classList.add('is-reduced-active');
+        reducedPulseTimer = setTimeout(() => button.classList.remove('is-reduced-active'), 300);
+        return;
+      }
+      void mark.getBoundingClientRect(); // Restart the sequence on each activation.
+      button.classList.add('is-animating');
+    });
+
+    mark.addEventListener('animationend', event => {
+      if (event.animationName === 'magiBloom') button.classList.remove('is-animating');
     });
   })();
 
@@ -1935,25 +2068,6 @@ kanjiChars.forEach(ch => ch.classList.remove('visible'));
     });
   })();
 
-
-  // ─── Scroll progress ───
-  (function() {
-    const bar = document.getElementById('scrollProgress');
-    if (!bar) return;
-
-    function update() {
-      const doc = document.documentElement;
-      const scrollTop = doc.scrollTop || document.body.scrollTop;
-      const height = (doc.scrollHeight - doc.clientHeight);
-      const pct = height > 0 ? (scrollTop / height) * 100 : 0;
-      bar.style.width = pct.toFixed(2) + '%';
-    }
-
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    window.addEventListener('load', update);
-    update();
-  })();
 
 </script>
 
