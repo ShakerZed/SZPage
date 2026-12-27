@@ -831,46 +831,38 @@ display: flex;
     font-size: 16px;
   }
 
-  /* Portrait video gets its own strip on wide screens so the frame remains legible. */
+  .project-lore {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(32%, 270px);
+    align-content: center;
+    column-gap: 36px;
+    margin-bottom: 32px;
+    padding: 36px;
+    scroll-margin-top: 72px;
+  }
+  .project-lore .lore-intro { align-self: end; margin-bottom: 14px; }
+  .project-lore figure { grid-area: 1 / 2 / 3 / 3; align-self: center; }
   .project-lore::after { display: none; }
-  @media (min-width: 769px) {
-    .project-lore {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 340px;
-      padding-right: 38%;
-    }
-    .project-lore .project-video.has-src {
-      left: auto;
-      right: 0;
-      width: 32%;
-      object-fit: cover;
-      object-position: center;
-    }
-    .project-lore .project-video-overlay { display: none; }
-    .project-lore.is-video-active .project-video.has-src ~ .project-name,
-    .project-lore.is-video-active .project-video.has-src ~ .project-desc { color: var(--ink); }
-    .project-lore.is-video-active .project-video.has-src ~ .project-stack,
-    .project-lore.is-video-active .project-video.has-src ~ .project-links a { color: var(--accent); }
+  .project-lore .project-name { font-size: 26px; line-height: 1.3; margin-bottom: 12px; }
+  .project-lore p + p { margin-top: 14px; }
+  .project-lore strong { color: var(--ink); }
+  .project-lore video {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 270px;
+    margin: auto;
+    background: #101012;
+  }
+  .project-lore figcaption {
+    margin-top: 8px;
+    text-align: center;
+    font: 12px/1.5 'JetBrains Mono', monospace;
   }
   @media (max-width: 768px) {
-    .project-lore { padding: 32px 24px 40px; }
-    .project-lore.is-video-active { padding-bottom: 460px; }
-    .project-lore .project-video.has-src {
-      top: auto;
-      bottom: 24px;
-      left: 24px;
-      width: calc(100% - 48px);
-      height: 412px;
-      object-fit: contain;
-      background: #000;
-    }
-    .project-lore .project-video-overlay { display: none; }
-    .project-lore.is-video-active .project-video.has-src ~ .project-name,
-    .project-lore.is-video-active .project-video.has-src ~ .project-desc { color: var(--ink); }
-    .project-lore.is-video-active .project-video.has-src ~ .project-stack,
-    .project-lore.is-video-active .project-video.has-src ~ .project-links a { color: var(--accent); }
+    .project-lore { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 24px; padding: 28px 20px; }
+    .project-lore figure { grid-area: auto; }
+    .project-lore .lore-intro { margin-bottom: 0; }
   }
 
   .project-tags {
@@ -1560,15 +1552,28 @@ display: flex;
       </div>
     </div>
 
-    <div class="project project-featured project-lore reveal" data-video="LoreMachineIRLAssembly.mp4" style="margin-bottom: 32px;">
-      <video class="project-video" muted loop playsinline preload="metadata"></video>
-      <div class="project-video-overlay"></div>
-      <span class="project-video-hint">Tap for video</span>
-      <div class="project-name"><a href="https://www.youtube.com/@loremachineirl" target="_blank" rel="noopener">LOREMACHINEIRL — Local Content Engine</a></div>
-      <div class="project-stack">Python · SQLite · Claude CLI · Kokoro · SDXL · ffmpeg</div>
-      <div class="project-desc">Built the review-gated pipeline behind LOREMACHINEIRL, a deadpan history-shorts channel. A topic moves through script drafting and human script and image reviews, then local narration, illustrations, motion, captions, and covers become an upload-ready video. A persistent worker, review queue, and analytics connect production runs to published performance.</div>
-      <div class="project-links">
-        <a href="https://www.youtube.com/@loremachineirl" target="_blank" rel="noopener">YouTube channel ↗</a>
+    <div class="project project-featured project-lore reveal" id="loremachineirl">
+      <div class="lore-intro">
+        <div class="project-name"><a href="https://www.youtube.com/@loremachineirl" target="_blank" rel="noopener">LOREMACHINEIRL — Local Content Engine</a></div>
+        <div class="project-stack">Python · SQLite · Claude CLI · Kokoro · SDXL · LTX · Blender · FFmpeg</div>
+        <p class="project-desc">My first history short put a stick figure under a written description of the scene. Over three months I tested 13 visual styles. By December I could stage actors on a Blender set or film a low-poly world with my own 3D renderer.</p>
+      </div>
+      <figure>
+        <video controls muted playsinline preload="none" width="540" height="1092"
+               poster="LoreEvolution.jpg" src="LoreEvolution.mp4" aria-label="From caption cards to a custom 3D renderer, 13 visual styles">
+          <a href="LoreEvolution.mp4">Watch the evolution reel</a>
+        </video>
+        <figcaption>13 styles · 38 seconds · Silent</figcaption>
+      </figure>
+      <div>
+        <div class="project-desc">
+          <p><strong>From stills to motion.</strong> I animated Fooocus illustrations with LTX, but faces changed shape between frames. Codex shot lists helped me plan Business Lore scenes. Building the characters in 3D let me direct their gestures and move the camera independently. I also drew maps from data and used pixel art to tell a story in one continuous shot.</p>
+          <p><strong>Orchestrating production.</strong> A Python worker tracks each run in SQLite. Claude drafts and checks scripts against sources. I approve scripts and images in a review queue and can regenerate a single scene. The worker schedules GPU jobs one at a time, and FFmpeg assembles the visuals and captions around the timing of Kokoro’s local narration.</p>
+          <p><strong>After publishing.</strong> I link each upload to its production run so I can compare channel analytics across shorts.</p>
+        </div>
+        <div class="project-links">
+          <a href="https://www.youtube.com/@loremachineirl" target="_blank" rel="noopener">YouTube channel ↗</a>
+        </div>
       </div>
     </div>
 
