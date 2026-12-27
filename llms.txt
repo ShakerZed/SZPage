@@ -1,0 +1,30 @@
+# Shaker Zaman
+
+> Founder and technical operator in the New York City metro area. Builds computer vision tools, local media pipelines and software that automates operational work.
+
+## Experience
+
+- [SZLabs](https://magivision.io/) — CEO and founder, April 2026 to present. Leads engineering and operations for Magi Vision, a video analysis platform for grappling. Works with annotators and coaches to evaluate detections against gym footage.
+- [Morph Labs](https://s-z.nyc/#experience) — Head of Operations, March 2025 to March 2026. Owned 10+ operational areas, led SOC 2 Type I completion, managed Stripe billing and built fraud detection for platform credits. Automated competitive research, recruiting and event sourcing with reusable agent workflows.
+- [REI](https://s-z.nyc/#experience) — Service advisor and certified technician, then shop supervisor, May 2017 to March 2025. Scaled service operations by 40% at Huntington Station. At the SoHo flagship, improved service precision and increased average transaction value by 10%.
+
+## Selected projects
+
+- [Magi Vision demo](https://magivision.io/#demo) — Built annotation software and SQL records that connect detector output and human decisions to source footage. Uses Python, OpenCV and YOLO. Multi-camera capture and 3D reconstruction are in development.
+- [LOREMACHINEIRL](https://s-z.nyc/#loremachineirl) — Built a local production engine for history and business shorts. A Python worker tracks jobs in SQLite, schedules GPU work and pauses for script and image approval. Claude checks scripts against sources. Kokoro generates narration and FFmpeg aligns visuals and captions. Individual scenes can be regenerated. Published results link back to production runs.
+- [Visual evolution reel](https://s-z.nyc/LoreEvolution.mp4) — 38 seconds covering 13 styles in three months, from caption cards through Fooocus and LTX animation to Blender sets and a custom low-poly 3D renderer. [YouTube channel](https://www.youtube.com/@loremachineirl)
+- [Private equity research workflow](https://s-z.nyc/#projects) — Parallel agents extract financial data, analyze competitors and draft an investment thesis in isolated environments, then combine their findings into one report.
+- [MTA Widget](https://s-z.nyc/#projects) — C# and WPF app with live subway and bus arrivals and departure alerts based on walking or cycling time.
+- [Multiplayer typing game and Quail Garden](https://s-z.nyc/#projects) — Synchronized two-player rooms and a persistent 3D garden built with TypeScript, React, Socket.IO and Three.js.
+- [3D Injury Recovery Timeline](https://s-z.nyc/#projects) — Interactive React and Three.js visualization of pain, recovery milestones and training readiness.
+
+## Education
+
+Associate degree in computer science. Continued study in machine learning, pose estimation and multi-agent orchestration.
+
+## Links
+
+- [Portfolio](https://s-z.nyc/)
+- [Resume download (DOCX)](https://s-z.nyc/Shaker_Zaman_Resume_Updated.docx)
+- [LinkedIn](https://www.linkedin.com/in/shaker-zaman-a8656416b)
+- [GitHub](https://github.com/ShakerZed)

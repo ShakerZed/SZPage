@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://s-z.nyc/sitemap.xml
+
+# Plain-text resume and project summary: https://s-z.nyc/llms.txt
